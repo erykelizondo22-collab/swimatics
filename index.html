@@ -319,7 +319,7 @@ footer .nav-brand .icon { width: 26px; height: 26px; }
 /* Phone notification mock */
 .phone-mock { background: var(--navy-deep); border-radius: 26px; padding: 16px 16px 24px; max-width: 320px; margin: 0 auto; }
 .notif-banner { background: rgba(255,255,255,0.97); border-radius: 16px; padding: 13px 15px; display: flex; gap: 11px; align-items: flex-start; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-.notif-icon { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, var(--aqua), #14919B); flex-shrink: 0; }
+.notif-icon { width: 34px; height: 34px; border-radius: 9px; background: url('/icon-192.png') center/cover, #14919B; flex-shrink: 0; }
 .notif-app { font-size: 10px; font-weight: 700; color: var(--mist); text-transform: uppercase; letter-spacing: 0.05em; }
 .notif-title { font-size: 13px; font-weight: 700; margin-top: 2px; color: var(--ink); }
 .notif-body { font-size: 12.5px; color: var(--mist); margin-top: 2px; line-height: 1.4; }
@@ -352,26 +352,22 @@ footer .nav-brand .icon { width: 26px; height: 26px; }
 }
 .toggle-switch.on .toggle-knob { transform: translateX(24px); }
 
-/* Plan tab buttons */
-.plan-tabs { display: flex; justify-content: center; gap: 8px; margin: 0 auto 8px; flex-wrap: wrap; padding: 0 24px; }
-.plan-tab {
-    font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 14px;
-    padding: 12px 24px; border-radius: 100px; border: 1.5px solid rgba(30,41,59,0.12);
-    background: #fff; color: var(--mist); transition: all 0.2s ease;
+/* Plan cards */
+.pricing-inner p.desc { color: var(--mist); font-size: 15.5px; line-height: 1.6; margin: 18px auto 36px; max-width: 520px; }
+.plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; max-width: 1140px; margin: 0 auto; text-align: left; }
+.plan-card {
+    background: #fff; border-radius: 22px; padding: 30px 26px 26px;
+    border: 1px solid rgba(30,41,59,0.08); display: flex; flex-direction: column;
+    box-shadow: 0 16px 40px -24px rgba(30,41,59,0.25);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
-.plan-tab:hover { border-color: var(--aqua); }
-.plan-tab.active { background: var(--navy-deep); border-color: var(--navy-deep); color: #fff; }
-
-/* Detail panel */
-.plan-detail {
-    max-width: 620px; margin: 32px auto 0; background: #fff; border-radius: 26px;
-    padding: 36px clamp(24px, 5vw, 44px); border: 1px solid rgba(30,41,59,0.08);
-    box-shadow: 0 20px 50px -20px rgba(30,41,59,0.18); text-align: left;
-}
-.plan-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--foam-dim); padding-bottom: 26px; margin-bottom: 26px; }
-.plan-detail-name { font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 26px; letter-spacing: -0.01em; }
-.plan-detail-staff { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--mist); margin-top: 6px; }
-.plan-detail-price { text-align: right; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 34px; color: var(--ink); }
+.plan-card:hover { transform: translateY(-4px); border-color: rgba(14,116,144,0.35); box-shadow: 0 24px 50px -22px rgba(14,116,144,0.35); }
+.plan-card-name { font-family: 'Space Grotesk', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
+.plan-card-staff { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--mist); margin-top: 6px; min-height: 16px; }
+.plan-card-price { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 36px; color: var(--ink); margin: 22px 0 2px; }
+.plan-card-save { font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700; color: #14919B; min-height: 16px; }
+.plan-card .feature-checklist { margin: 22px 0 26px; padding-top: 22px; border-top: 1px solid var(--foam-dim); flex: 1; }
+.plan-card .btn-primary { width: 100%; text-align: center; display: block; }
 .price-period { font-size: 14px; color: var(--mist); font-weight: 500; }
 .plan-save { font-family: 'Space Grotesk', sans-serif; font-size: 11.5px; font-weight: 700; color: #14919B; margin-top: 2px; }
 
@@ -383,12 +379,8 @@ footer .nav-brand .icon { width: 26px; height: 26px; }
 .feature-checklist li.locked .mark { background: var(--foam-dim); color: var(--mist-light); }
 .feature-checklist li.locked { color: var(--mist-light); }
 
-@media (max-width: 560px) {
-    .plan-tabs { gap: 6px; }
-    .plan-tab { padding: 10px 16px; font-size: 12.5px; }
-    .plan-detail-head { flex-direction: column; }
-    .plan-detail-price { text-align: left; }
-}
+@media (max-width: 1040px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; } }
+@media (max-width: 600px) { .plan-grid { grid-template-columns: 1fr; max-width: 420px; } .pricing { padding: 80px 20px; } }
 
 /* ============================================================
    FINAL CTA — bookends the hero, deep pool navy again
@@ -608,27 +600,7 @@ footer .nav-brand { justify-content: center; margin-bottom: 8px; color: #fff; fo
         <span class="billing-label" id="labelAnnual">Annual <span class="save-badge">Save 2 months</span></span>
     </div>
 
-    <div class="plan-tabs">
-        <button class="plan-tab active" data-plan="individual">Individual</button>
-        <button class="plan-tab" data-plan="bronze">Bronze</button>
-        <button class="plan-tab" data-plan="silver">Silver</button>
-        <button class="plan-tab" data-plan="gold">Gold</button>
-    </div>
-
-    <div class="plan-detail">
-        <div class="plan-detail-head">
-            <div>
-                <div class="plan-detail-name" id="planName">Individual</div>
-                <div class="plan-detail-staff" id="planStaff">Just you — solo coach</div>
-            </div>
-            <div class="plan-detail-price">
-                <span id="planPrice">$40</span><span class="price-period" id="planPeriod">/mo</span>
-                <div class="plan-save" id="planSave" style="display:none;"></div>
-            </div>
-        </div>
-        <ul class="feature-checklist" id="featureChecklist"></ul>
-        <a href="#" class="btn-primary pricing-join" id="planCta" style="width:100%; text-align:center; display:block;">Get Started</a>
-    </div>
+    <div class="plan-grid" id="planGrid"></div>
 </section>
 
 <section class="faq" id="faq">
@@ -653,6 +625,7 @@ footer .nav-brand { justify-content: center; margin-bottom: 8px; color: #fff; fo
 <footer>
     <div class="nav-brand" style="justify-content:center;"><img src="/icon-192.png" alt="Swimatics" class="icon" width="30" height="30">SWIMATICS</div>
     <div>Built for coaches, by coaches.</div>
+    <div style="margin-top:10px; font-size:12px; color:rgba(255,255,255,0.45);">&copy; 2026 Swimatics. All rights reserved.</div>
     <div style="margin-top:14px; display:flex; gap:18px; justify-content:center; font-size:12px;">
         <a href="/terms.html" style="color:rgba(255,255,255,0.6);">Terms of Service</a>
         <a href="/privacy.html" style="color:rgba(255,255,255,0.6);">Privacy Policy</a>
@@ -686,51 +659,32 @@ const PLANS = {
     gold:       { name: "Gold",       staff: "Unlimited staff",         monthly: 200, features: [0,1,2,3,4,5,6,7] }
 };
 
-let currentPlan = 'individual';
 let isAnnual = false;
 
-function renderPlan() {
-    const plan = PLANS[currentPlan];
-    document.getElementById('planName').textContent = plan.name;
-    document.getElementById('planStaff').textContent = plan.staff;
-
-    const price = isAnnual ? plan.monthly * 10 : plan.monthly;
-    document.getElementById('planPrice').textContent = '$' + price.toLocaleString();
-    document.getElementById('planPeriod').textContent = isAnnual ? '/yr' : '/mo';
-
-    const saveEl = document.getElementById('planSave');
-    if (isAnnual) {
-        saveEl.style.display = 'block';
-        saveEl.textContent = `Save $${(plan.monthly * 2).toLocaleString()} vs monthly`;
-    } else {
-        saveEl.style.display = 'none';
-    }
-
-    const list = document.getElementById('featureChecklist');
-    list.innerHTML = '';
-    ALL_FEATURES.forEach((label, i) => {
-        const included = plan.features.includes(i);
-        const li = document.createElement('li');
-        li.className = included ? 'included' : 'locked';
-        li.innerHTML = `<span class="mark">${included ? '✓' : '—'}</span><span>${label}</span>`;
-        list.appendChild(li);
-    });
-
-    // Carries the selection through to the app as URL params, so once
-    // someone's logged in, the app knows to continue straight into
-    // checkout for THIS plan instead of just opening to the dashboard.
+function renderPlans() {
+    const grid = document.getElementById('planGrid');
+    grid.innerHTML = '';
+    // The selection travels to the app as URL params, so once someone is
+    // signed in the app continues straight into checkout for THIS plan.
     const intervalParam = isAnnual ? 'annual' : 'monthly';
-    document.getElementById('planCta').setAttribute('href', `${APP_URL}?plan=${currentPlan}&interval=${intervalParam}`);
-}
-
-document.querySelectorAll('.plan-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.plan-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentPlan = btn.dataset.plan;
-        renderPlan();
+    Object.entries(PLANS).forEach(([key, plan]) => {
+        const price = isAnnual ? plan.monthly * 10 : plan.monthly;
+        const card = document.createElement('article');
+        card.className = 'plan-card';
+        const items = ALL_FEATURES.map((label, i) => {
+            const included = plan.features.includes(i);
+            return `<li class="${included ? 'included' : 'locked'}"><span class="mark">${included ? '✓' : '—'}</span><span>${label}</span></li>`;
+        }).join('');
+        card.innerHTML = `
+            <div class="plan-card-name">${plan.name}</div>
+            <div class="plan-card-staff">${plan.staff}</div>
+            <div class="plan-card-price">$${price.toLocaleString()}<span class="price-period">${isAnnual ? '/yr' : '/mo'}</span></div>
+            <div class="plan-card-save">${isAnnual ? `Save $${(plan.monthly * 2).toLocaleString()} vs monthly` : ''}</div>
+            <ul class="feature-checklist">${items}</ul>
+            <a class="btn-primary" href="${APP_URL}?plan=${key}&interval=${intervalParam}">Get ${plan.name}</a>`;
+        grid.appendChild(card);
     });
-});
+}
 
 const billingToggle = document.getElementById('billingToggle');
 const labelMonthly = document.getElementById('labelMonthly');
@@ -740,12 +694,12 @@ billingToggle.addEventListener('click', () => {
     billingToggle.classList.toggle('on', isAnnual);
     labelMonthly.classList.toggle('active', !isAnnual);
     labelAnnual.classList.toggle('active', isAnnual);
-    renderPlan();
+    renderPlans();
 });
 labelMonthly.classList.add('active');
-renderPlan();
+renderPlans();
 
-document.querySelectorAll('#navCta, #heroJoin, .pricing-join, #finalJoin').forEach(el => {
+document.querySelectorAll('#navCta, #heroJoin, #finalJoin').forEach(el => {
     el.setAttribute('href', APP_URL);
 });
 
