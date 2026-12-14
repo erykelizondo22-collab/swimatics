@@ -1,8 +1,9 @@
-const CACHE_NAME = 'swimops-v137';
+const CACHE_NAME = 'swimops-v138';
 const urlsToCache = [
   './index.html',
   './manifest.json',
-  './icon.png'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 // Install the service worker and cache the core files.
@@ -57,11 +58,19 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       fetch(event.request)
         .then(response => {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseClone));
+          // Only cache good responses, and key them by path alone: sign-in
+          // returns to this page with a one-time ?code=... in the URL, and
+          // caching each of those as its own entry just piles up junk and
+          // never matches the next offline visit.
+          if (response && response.ok) {
+            const responseClone = response.clone();
+            const cacheKey = new URL(event.request.url);
+            cacheKey.search = '';
+            caches.open(CACHE_NAME).then(cache => cache.put(cacheKey.toString(), responseClone));
+          }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
     );
     return;
   }
@@ -92,8 +101,8 @@ self.addEventListener('push', (event) => {
     const title = payload.title || 'Swimatics';
     const options = {
         body: payload.body || '',
-        icon: payload.icon || 'icon.png',
-        badge: payload.badge || 'icon.png',
+        icon: payload.icon || 'icon-192.png',
+        badge: payload.badge || 'icon-192.png',
         data: payload.url || '/',
         tag: payload.tag || undefined
     };

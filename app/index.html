@@ -6,23 +6,24 @@
     <title>Swimatics - Coach Access Portal</title>
 
     <link rel="manifest" href="manifest.json" />
-    <link rel="apple-touch-icon" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="robots" content="noindex, nofollow" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Swimatics" />
     <meta name="theme-color" content="#0B1E33" />
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -351,10 +352,11 @@
                 ✨ You have a pending invite! Sign in to join the vault.
             </div>
 
-            <button @click="login" class="bg-white border-2 border-slate-200 text-slate-700 font-bold p-4 w-full rounded-2xl hover:bg-slate-50 hover:border-slate-300 hover:shadow-md transition-all duration-300 flex justify-center items-center gap-3">
+            <button @click="login" :disabled="signingIn" :class="signingIn ? 'opacity-60 cursor-wait' : ''" class="bg-white border-2 border-slate-200 text-slate-700 font-bold p-4 w-full rounded-2xl hover:bg-slate-50 hover:border-slate-300 hover:shadow-md transition-all duration-300 flex justify-center items-center gap-3">
                 <svg class="w-6 h-6" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
-                Sign in with Google
+                {{ signingIn ? 'Opening Google...' : 'Sign in with Google' }}
             </button>
+            <p v-if="signInError" class="mt-3 text-sm font-bold text-red-500">{{ signInError }}</p>
 
             <button @click="switchAccount" class="mt-3 text-[11px] font-bold text-slate-400 hover:text-blue-500 transition-colors uppercase tracking-widest">
                 Use a different Google account
@@ -3376,7 +3378,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 137;
+        const SW_VERSION = 138;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -4054,14 +4056,32 @@ createApp({
             return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
+        // Clean return address: origin + path only. Passing window.location.href
+        // dragged invite params, stale ?code= / #access_token markers and other
+        // query strings into redirectTo, which Supabase can reject against its
+        // allowed-redirect list and bounce to the wrong page.
+        const signingIn = ref(false);
+        const signInError = ref('');
+        function authRedirectUrl() {
+            return window.location.origin + window.location.pathname;
+        }
         async function login(){ 
-            await client.auth.signInWithOAuth({ 
-                provider: 'google', 
-                options: { 
-                    redirectTo: window.location.href,
-                    queryParams: { prompt: 'select_account' }
-                }
-            }); 
+            if (signingIn.value) return;
+            signingIn.value = true;
+            signInError.value = '';
+            try {
+                const { error } = await client.auth.signInWithOAuth({ 
+                    provider: 'google', 
+                    options: { 
+                        redirectTo: authRedirectUrl(),
+                        queryParams: { prompt: 'select_account' }
+                    }
+                });
+                if (error) throw error;
+            } catch (e) {
+                signingIn.value = false;
+                signInError.value = (e && e.message) ? e.message : 'Sign-in failed. Please try again.';
+            }
         }
 
         // NEW: one-click switch — signs out of the current Supabase session and
@@ -4072,13 +4092,7 @@ createApp({
             localStorage.removeItem('pending_invite_key');
             localStorage.removeItem('pending_invite_role');
             await client.auth.signOut();
-            await client.auth.signInWithOAuth({ 
-                provider: 'google', 
-                options: { 
-                    redirectTo: window.location.href,
-                    queryParams: { prompt: 'select_account' }
-                }
-            });
+            await login();
         }
 
         async function logout(){ 
@@ -8295,7 +8309,15 @@ createApp({
                         // copyInviteLink) — pass it straight to joinTeam instead of putting
                         // it in teamPassword.value, which would get hashed a second time
                         // and never match.
-                        const inviteHash = atob(localStorage.getItem('pending_invite_key'));
+                        let inviteHash = null;
+                        try { inviteHash = atob(localStorage.getItem('pending_invite_key') || ''); } catch (e) { inviteHash = null; }
+                        if (!inviteHash) {
+                            // Half-saved or corrupted invite: drop it instead of crashing startup
+                            ['pending_invite_code','pending_invite_key','pending_invite_role','pending_invite_swimmer'].forEach(k => localStorage.removeItem(k));
+                            isProcessingInvite.value = false;
+                            hasPendingInvite.value = false;
+                            await checkMyPendingCoachRequest();
+                        } else {
                         const inviteRole = localStorage.getItem('pending_invite_role') || 'coach';
                         const inviteSwimmerId = localStorage.getItem('pending_invite_swimmer');
 
@@ -8306,6 +8328,7 @@ createApp({
                         } else {
                             joinCode.value = inviteCode;
                             setTimeout(() => joinTeam(inviteHash, inviteRole), 1000);
+                        }
                         }
                     } else {
                         // No invite pending in localStorage -- but check for an
@@ -8365,8 +8388,22 @@ createApp({
             // session and shows sign-in again).
             client.auth.onAuthStateChange((event, session) => {
                 if (event === 'INITIAL_SESSION' && user.value) return;
+                // Signed out (this tab, another tab, or a refresh token that died):
+                // drop back to the sign-in screen instead of leaving a dead UI that
+                // fails every query silently.
+                if (event === 'SIGNED_OUT') {
+                    if (user.value) { user.value = null; myRoleLive.value = null; }
+                    return;
+                }
                 if (session) {
-                    user.value = session.user;
+                    // Token refreshes (and anything else that leaves the person and
+                    // their metadata unchanged) must not replace the user object --
+                    // that re-triggers every computed value and re-render.
+                    const prev = user.value;
+                    const changed = !prev || prev.id !== session.user.id ||
+                        JSON.stringify(prev.user_metadata) !== JSON.stringify(session.user.user_metadata);
+                    if (changed) user.value = session.user;
+                    if (event === 'TOKEN_REFRESHED') return;
                     if(!myTeam.value && currentView.value !== 'onboarding') currentView.value = 'onboarding';
                     else if (myTeam.value && currentView.value === 'onboarding') { 
                         loadTeamSettings(); loadGroups(); loadTeamLayout();
@@ -8401,38 +8438,39 @@ createApp({
                 }
             });
 
+            // Role / access sync. Mints a fresh session token (every RLS policy
+            // reads the role and group assignments baked into the token, so a
+            // promoted or newly group-assigned coach needs one) and checks the
+            // person still belongs to the team. Runs every 20s instead of 10s,
+            // skips while the tab is hidden, and never overlaps itself: a slow
+            // network used to stack refreshSession calls on top of each other,
+            // which with refresh-token rotation can invalidate the session and
+            // look like a random sign-out. refreshSession already returns the
+            // fresh user, so the separate getUser() round trip is gone.
+            let accessSyncBusy = false;
             setInterval(async () => {
-                if (user.value && myTeam.value) {
-                    const { data: { user: freshUser } } = await client.auth.getUser();
+                if (accessSyncBusy || document.visibilityState !== 'visible') return;
+                if (!(user.value && myTeam.value)) return;
+                accessSyncBusy = true;
+                try {
+                    const { data: refreshed } = await client.auth.refreshSession();
+                    const freshUser = refreshed?.user;
                     if (freshUser && !freshUser.user_metadata?.team_id) {
                         alert("Your access to this vault has been revoked.");
                         logout();
+                        return;
                     }
-                    // FIX: pick up role changes (promote/demote) made by an owner
-                    // without requiring the affected coach to log out and back in.
-                    refreshMyRole();
-                    // FIX: refreshMyRole() above only updates the client-side
-                    // display of a person's role -- it does NOT touch the actual
-                    // Supabase session token. Every RLS policy in this app
-                    // (is_team_coach, is_team_parent, is_team_office, and every
-                    // policy built on them -- workouts, calendar, roster, meets)
-                    // checks the role baked into that token, not a live database
-                    // value. So a coach who was just promoted, or just assigned
-                    // to a group, could see the UI update instantly while every
-                    // actual database query still silently failed against their
-                    // stale token -- e.g. a newly-group-assigned coach seeing an
-                    // empty workouts list with no error, because the query
-                    // itself was being filtered out at the database level.
-                    // Forcing a session refresh here mints a new token with
-                    // current data, self-healing that gap within ~10s instead
-                    // of requiring a manual logout/login.
-                    await client.auth.refreshSession();
-                    // Keep the client-side "which groups can I act on" cache
-                    // fresh too, so a newly-assigned group shows up in the
-                    // Analytics/Season Plan/Calendar dropdowns without a reload.
+                    await refreshMyRole();
+                    // Keep the "which groups can I act on" cache fresh too, so a
+                    // newly-assigned group shows up in the Analytics/Season
+                    // Plan/Calendar dropdowns without a reload.
                     if (!isParent.value && !isOffice.value) loadMyAssignedGroups();
+                } catch (e) {
+                    console.warn('Access sync skipped:', e);
+                } finally {
+                    accessSyncBusy = false;
                 }
-            }, 10000); 
+            }, 20000);
         });
 
         // TIME FORMATTING ENGINE
@@ -8904,7 +8942,7 @@ createApp({
         }
 
         return {
-            user, login, logout, switchAccount, currentView, mobileNavOpen, navMenuRef, activeNavCategory, drawerRef, printTarget, joinCode, teamPassword,
+            user, login, signingIn, signInError, logout, switchAccount, currentView, mobileNavOpen, navMenuRef, activeNavCategory, drawerRef, printTarget, joinCode, teamPassword,
             hasPendingInvite, isProcessingInvite, isCreatingVault, submitVaultSetupAndCheckout, currentWorkoutId, fontSize, teamLogoUrl, isUploadingLogo, uploadLogo, deleteLogo,
             teamColors, saveColors, themeMode, themePreference, setThemePreference,
             myTeamPlan, myTeamSubStatus, myTeamTrialEnds, myTeamCanceledAt, planStatusDisplay, trialDaysLeft, openBillingPortal, hasFeature, demoTierOverride,

@@ -3,7 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Swimatics — Everything on deck.</title>
+<title>Swimatics — Swim Team Management Software: Roster, Attendance, Meets</title>
+<meta name="description" content="Swimatics is swim team management software for coaches: workouts with an AI co-pilot, roster, attendance, team calendar, meet entries and family messaging in one place. Plans from $40 a month.">
+<link rel="canonical" href="https://swimatics.com/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#0B1E33">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Swimatics">
+<meta property="og:title" content="Swimatics — Everything on deck.">
+<meta property="og:description" content="Roster, attendance, meet entries and family messaging for swim teams, plus an AI co-pilot for workouts.">
+<meta property="og:url" content="https://swimatics.com/">
+<meta property="og:image" content="https://swimatics.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Swimatics logo with the tagline Everything on deck.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Swimatics — Everything on deck.">
+<meta name="twitter:description" content="Roster, attendance, meet entries and family messaging for swim teams, plus an AI co-pilot for workouts.">
+<meta name="twitter:image" content="https://swimatics.com/og-image.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://swimatics.com/#org",
+      "name": "Swimatics",
+      "url": "https://swimatics.com/",
+      "logo": "https://swimatics.com/icon-512.png"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://swimatics.com/#app",
+      "name": "Swimatics",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web, iOS, Android (installable web app)",
+      "description": "Swim team management software: workouts with an AI co-pilot, roster, attendance, team calendar, meet entries and family messaging.",
+      "url": "https://swimatics.com/",
+      "publisher": { "@id": "https://swimatics.com/#org" },
+      "offers": [
+        { "@type": "Offer", "name": "Individual", "price": "40", "priceCurrency": "USD", "description": "Solo coach, billed monthly" },
+        { "@type": "Offer", "name": "Bronze", "price": "75", "priceCurrency": "USD", "description": "Up to 6 staff, billed monthly" },
+        { "@type": "Offer", "name": "Silver", "price": "150", "priceCurrency": "USD", "description": "Up to 10 staff, billed monthly" },
+        { "@type": "Offer", "name": "Gold", "price": "200", "priceCurrency": "USD", "description": "Unlimited staff, billed monthly" }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is Swimatics?", "acceptedAnswer": { "@type": "Answer", "text": "Swimatics is swim team management software. Coaches run workouts (with an AI co-pilot), roster, attendance, the team calendar, meet entries and family messaging from one place." } },
+        { "@type": "Question", "name": "How much does Swimatics cost?", "acceptedAnswer": { "@type": "Answer", "text": "Individual is $40 a month for a solo coach, Bronze is $75 a month for up to 6 staff, Silver is $150 a month for up to 10 staff, and Gold is $200 a month for unlimited staff. Annual billing is ten times the monthly price, so you save two months." } },
+        { "@type": "Question", "name": "Can parents and swimmers use it too?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Coaches invite families and swimmers with a link. Families see schedules, meets and messages for their own swimmers." } },
+        { "@type": "Question", "name": "Do I have to download an app?", "acceptedAnswer": { "@type": "Answer", "text": "No download is required. Swimatics runs in the browser and can be added to your phone's home screen like an app." } }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -364,12 +422,22 @@ footer .nav-brand { justify-content: center; margin-bottom: 8px; color: #fff; fo
     .feature-text { flex: none; }
     .hero-stats { gap: 32px; }
 }
+/* FAQ */
+.faq { background: var(--foam); padding: 80px clamp(20px, 5vw, 56px); }
+.faq-inner { max-width: 760px; margin: 0 auto; }
+.faq h2 { font-family: 'Space Grotesk', sans-serif; font-size: clamp(28px, 4vw, 38px); color: var(--navy-deep); margin-bottom: 28px; letter-spacing: -0.02em; }
+.faq details { background: #fff; border: 1px solid var(--foam-dim); border-radius: 14px; padding: 18px 22px; margin-bottom: 12px; }
+.faq summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; color: var(--aqua); font-weight: 700; font-size: 20px; line-height: 1; }
+.faq details[open] summary::after { content: '–'; }
+.faq details p { margin-top: 12px; color: var(--mist); line-height: 1.6; font-size: 15px; }
 </style>
 </head>
 <body>
 
 <nav class="nav" id="nav">
-    <div class="nav-brand"><img src="icon.png" alt="Swimatics" class="icon">SWIMATICS</div>
+    <div class="nav-brand"><img src="/icon-192.png" alt="Swimatics" class="icon" width="30" height="30">SWIMATICS</div>
     <a href="#" class="nav-cta" id="navCta">Join Now / Sign In</a>
 </nav>
 
@@ -563,6 +631,16 @@ footer .nav-brand { justify-content: center; margin-bottom: 8px; color: #fff; fo
     </div>
 </section>
 
+<section class="faq" id="faq">
+    <div class="faq-inner">
+        <h2>Questions coaches ask.</h2>
+        <details><summary>What is Swimatics?</summary><p>Swim team management software. Run workouts (with an AI co-pilot), roster, attendance, the team calendar, meet entries and family messaging from one place.</p></details>
+        <details><summary>How much does it cost?</summary><p>Individual is $40 a month for a solo coach, Bronze is $75 for up to 6 staff, Silver is $150 for up to 10 staff, and Gold is $200 for unlimited staff. Annual billing is ten times the monthly price, so you save two months.</p></details>
+        <details><summary>Can parents and swimmers use it too?</summary><p>Yes. Coaches invite families and swimmers with a link. Families see schedules, meets and messages for their own swimmers.</p></details>
+        <details><summary>Do I have to download an app?</summary><p>No download is required. Swimatics runs in the browser and can be added to your phone's home screen like an app.</p></details>
+    </div>
+</section>
+
 <!-- ============================================================
      FINAL CTA
      ============================================================ -->
@@ -573,7 +651,7 @@ footer .nav-brand { justify-content: center; margin-bottom: 8px; color: #fff; fo
 </section>
 
 <footer>
-    <div class="nav-brand" style="justify-content:center;"><img src="icon.png" alt="Swimatics" class="icon">SWIMATICS</div>
+    <div class="nav-brand" style="justify-content:center;"><img src="/icon-192.png" alt="Swimatics" class="icon" width="30" height="30">SWIMATICS</div>
     <div>Built for coaches, by coaches.</div>
     <div style="margin-top:14px; display:flex; gap:18px; justify-content:center; font-size:12px;">
         <a href="/terms.html" style="color:rgba(255,255,255,0.6);">Terms of Service</a>
