@@ -3265,7 +3265,17 @@
                         <span class="font-normal opacity-50">{{sec.y}}{{unit}}</span>
                     </div>
 
-                    <div v-for="b in sec.blocks" :style="{ marginTop: (fontSize * 0.4) + 'px' }">
+                    <!-- Tree layout: any section with the word "Tree" in its header -->
+                    <div v-if="/\btree\b/i.test(sec.title)" style="text-align: center; line-height: 1.2;">
+                        <div style="color: #eab308; line-height: 1;" :style="{ fontSize: (fontSize * 1.8) + 'px' }">★</div>
+                        <div v-for="(row, i) in treeRows(sec)" :key="i" style="margin: 0 auto 2px; padding: 3px 4px; border-radius: 6px;"
+                             :style="{ width: row.width + '%', background: row.trunk ? '#e7d3b8' : '#d7f0dc' }">
+                            <div class="font-bold">{{row.text}}</div>
+                            <div v-if="row.note" style="opacity: 0.7;" :style="{ fontSize: (fontSize * 0.65) + 'px' }">{{row.note}}</div>
+                        </div>
+                    </div>
+
+                    <div v-else v-for="b in sec.blocks" :style="{ marginTop: (fontSize * 0.4) + 'px' }">
                         <div v-if="b.rep > 1" class="font-black uppercase text-slate-500" :style="{ fontSize: Math.max(10, fontSize * 0.5) + 'px', marginBottom: (fontSize * 0.1) + 'px' }">● {{b.rep}}x (ROUND)</div>
                         <div v-for="s in b.sets" class="row items-center border-slate-200" :style="{ padding: (fontSize * 0.15) + 'px 0', borderLeftColor: b.rep > 1 ? teamColors.secondary : 'transparent' }" :class="{'border-l-4 pl-4 ml-2': b.rep > 1}">
                             <div class="font-bold flex-1">
@@ -3384,7 +3394,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 138;
+        const SW_VERSION = 139;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -8531,10 +8541,25 @@ createApp({
             // FIX: was `/[@|on]\s*(\d+):(\d+)/` — a character class, which only ever
             // matched a single stray '@' | '|' | 'o' | 'n' character rather than the
             // intended literal words "@" or "on". Use a proper alternation instead.
-            let paceMatch = str.match(/(?:@|on)\s*(\d+):(\d+)/i);
-            let dur = paceMatch ? (parseInt(paceMatch[1])*60 + parseInt(paceMatch[2])) : Math.round((d/100)*baseSec);
-            let label = str.replace(/(\d+\s*[xX]\s*\d+|(?:@|on)\s*\d+:\d+)/gi,"").trim();
+            // "@ :40" (no minutes) is valid after "@"; "on" still needs minutes so notes like "kick on :25" stay notes.
+            let paceMatch = str.match(/(?:@\s*(\d*)|on\s*(\d+)):(\d+)/i);
+            let dur = paceMatch ? (parseInt(paceMatch[1] || paceMatch[2] || 0)*60 + parseInt(paceMatch[3])) : Math.round((d/100)*baseSec);
+            let label = str.replace(/(\d+\s*[xX]\s*\d+|@\s*\d*:\d+|on\s*\d+:\d+)/gi,"").trim();
             return { rest:false, q, d, dur, label, p:secToTime(dur) };
+        }
+
+        // Rows widen from top to bottom like branches; the last row is the trunk.
+        function treeRows(sec) {
+            const rows = sec.blocks.flatMap(b => b.sets.map(s => ({
+                text: s.rest ? `REST ${s.label}` : `${b.rep > 1 ? b.rep + ' rounds: ' : ''}${s.q}x${s.d} @ ${s.p}`,
+                note: s.rest ? '' : s.label
+            })));
+            const branches = rows.length - 1;
+            return rows.map((row, i) => {
+                const trunk = rows.length > 2 && i === branches;
+                const width = trunk ? 28 : 30 + Math.round(70 * i / Math.max(1, rows.length > 2 ? branches - 1 : branches));
+                return { ...row, trunk, width };
+            });
         }
 
         function getCategories(txt) {
@@ -8960,7 +8985,7 @@ createApp({
             athleteShareMenuFor, copyAthleteLink, textAthleteLink, emailAthleteLink, joinAsAthleteViaLink,
             coachRequestPending, coachRequestBlockedMessage, pendingCoachRequests, requestCoachAccessViaLink, decideCoachRequest,
             vaultSetupName, vaultSetupLocation, vaultSetupColors, vaultSetupPlan, vaultSetupAnnual,
-            title, group, poolType, defaultStroke, workoutVisibility, workoutFontSize, printWorkoutSheet, printCalendarSheet, printWatermarkPositions, calendarWatermarkPositions, publicWorkouts, unit, start, base, input, parsed, totalYards, duration, cloudWorkouts, coachName, practiceDate,
+            treeRows, title, group, poolType, defaultStroke, workoutVisibility, workoutFontSize, printWorkoutSheet, printCalendarSheet, printWatermarkPositions, calendarWatermarkPositions, publicWorkouts, unit, start, base, input, parsed, totalYards, duration, cloudWorkouts, coachName, practiceDate,
             seasonPlans, activePlanContext, teamGroupsList, staffList, planForm, newGroupName, myRole, myTeam,
             filterGroup, workoutsTab, pastRangeStart, pastRangeEnd, filteredWorkouts, todaysWorkouts, upcomingWorkouts, pastWorkouts, getWeekDateRange,
             formatTime, formattedStartTime, save, isSaving, loadWorkout, startNewWorkout, formatPracticeDate, startNewPlan, editPlan, addWeek, savePlan, deletePlan, deleteWorkout,
