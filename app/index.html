@@ -3269,7 +3269,7 @@
                          A layered pine with a very pale fill to save ink. -->
                     <div v-if="/\btree\b/i.test(sec.title)" data-tree style="break-inside: avoid;">
                         <template v-for="t in [treeLayout(sec)]" :key="'tree'">
-                        <svg v-bind="{ viewBox: '0 0 1000 ' + t.height }" style="display: block; margin: 4px auto 0; width: 100%; max-height: 5.6in; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+                        <svg v-bind="{ viewBox: '0 0 1000 ' + t.height }" :style="{ width: (workoutFontSize === 'auto' ? 100 : Math.min(100, fontSize / 22 * 100)) + '%', maxHeight: 5.6 * (workoutFontSize === 'auto' ? 1 : Math.min(1, fontSize / 22)) + 'in' }" style="display: block; margin: 4px auto 0; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
                             <path v-if="t.trunk" :d="t.trunk" fill="#f6ede3" stroke="#7c4a21" stroke-width="3" stroke-linejoin="round" />
                             <!-- bottom bough first so each upper one overlaps it -->
                             <path v-for="(d, n) in t.boughs" :key="n" :d="d" fill="#eef7ee" stroke="#15803d" stroke-width="3" stroke-linejoin="round" />
@@ -3406,7 +3406,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 143;
+        const SW_VERSION = 144;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
