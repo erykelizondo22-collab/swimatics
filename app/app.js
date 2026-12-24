@@ -63,7 +63,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 146;
+        const SW_VERSION = 147;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -5267,7 +5267,9 @@ createApp({
 
         // Lays out a tree section: two sets per bough, the last set on the trunk.
         // Bough edges are placed in the gaps between sets so lines never cross text.
-        function treeLayout(sec) {
+        // Units are printed pixels (the sheet is 720 wide), so f is the coach's font size:
+        // tree text is exactly as big as every other set line.
+        function treeLayout(sec, f) {
             const rows = sec.blocks.flatMap(b => b.sets.map(s => ({
                 text: s.rest ? `REST ${s.label}` : `${b.rep > 1 ? b.rep + ' rounds: ' : ''}${s.q}x${s.d} @ ${s.p}`,
                 note: s.rest ? '' : s.label
@@ -5280,40 +5282,59 @@ createApp({
             }, []);
             const trunkRow = rows.length > 2 ? rows.pop() : null;
             const boughCount = Math.max(1, Math.ceil(rows.length / 2));
+            // bough half-widths grow with the font, leaving the sides free for notes
+            const narrow = Math.min(200, Math.max(105, f * 7)), wide = Math.min(230, Math.max(170, f * 10));
+            const room = 360 - wide - 6;
+            const place = (row, i, y) => ({
+                ...row, y,
+                lines: wrap(row.note, Math.max(8, Math.floor(room / (f * 0.5)))),
+                noteX: i % 2 ? 360 + wide + 6 : 360 - wide - 6,
+                textHalf: row.text.length * f * 0.29 + 6
+            });
+            const rowHeight = row => Math.max(2.4 * f, row.lines.length * f * 0.95 + 0.6 * f);
             const out = [], edges = [], ornaments = [];
-            let y = 108, k = 0;
+            const apex = 2.4 * f;
+            let y = apex, k = 0;
             for (let i = 0; i < rows.length; i += 2, k++) {
-                const half = boughCount === 1 ? 230 : Math.round(180 + 60 * k / (boughCount - 1));
-                const top = k === 0 ? 45 : y - 45;
-                if (k === 0) y += 80;
-                rows.slice(i, i + 2).forEach(row => {
-                    out.push({ ...row, lines: wrap(row.note, 25), y: y + 24 });
-                    y += 64;
+                const half = boughCount === 1 ? wide : Math.round(narrow + (wide - narrow) * k / (boughCount - 1));
+                const top = k === 0 ? apex : y - 1.6 * f;
+                if (k === 0) y += Math.max(3.2 * f, 60);
+                rows.slice(i, i + 2).forEach((row, n) => {
+                    const placed = place(row, i + n, 0);
+                    const h = rowHeight(placed);
+                    placed.y = y + h / 2 + f * 0.35;
+                    out.push(placed);
+                    y += h;
                 });
                 const topHalf = k === 0 ? 0 : Math.round(edges[k - 1].half * 0.66);
-                edges.push({ top, bottom: y + 4, half, topHalf });
-                ornaments.push([500 - half + 48, y - 18], [500 + half - 48, y - 18]);
-                y += 30;
+                edges.push({ top, bottom: y + 0.4 * f, half, topHalf });
+                ornaments.push([360 - half + 2 * f, y - 0.6 * f], [360 + half - 2 * f, y - 0.6 * f]);
+                y += 1.4 * f;
             }
             const bough = ({ top, bottom, half, topHalf }) => {
-                const teeth = Math.round(half / 24) * 2;
-                const side = d => `${500 + d * (topHalf + (half - topHalf) * 0.66)} ${top + (bottom - top) * 0.66}`;
-                let d = `M ${500 + topHalf} ${top} Q ${side(1)} ${500 + half} ${bottom}`;
+                const teeth = Math.round(half / 18) * 2;
+                const side = d => `${360 + d * (topHalf + (half - topHalf) * 0.66)} ${top + (bottom - top) * 0.66}`;
+                let d = `M ${360 + topHalf} ${top} Q ${side(1)} ${360 + half} ${bottom}`;
                 for (let t = 1; t <= teeth; t++) {
-                    const x = 500 + half - (2 * half * t) / teeth;
-                    d += ` L ${x} ${t % 2 ? bottom - 15 : bottom + (t === teeth ? 0 : 5)}`;
+                    const x = 360 + half - (2 * half * t) / teeth;
+                    d += ` L ${x} ${t % 2 ? bottom - 0.6 * f : bottom + (t === teeth ? 0 : 0.2 * f)}`;
                 }
-                return d + ` Q ${side(-1)} ${500 - topHalf} ${top} Z`;
+                return d + ` Q ${side(-1)} ${360 - topHalf} ${top} Z`;
             };
             const boughs = edges.map(bough).reverse();
             let trunk = null, height = y;
             if (trunkRow) {
-                const top = y - 45;
-                height = y + 66;
-                trunk = `M 398 ${top} L 392 ${height - 3} L 608 ${height - 3} L 602 ${top} Z`;
-                out.push({ ...trunkRow, lines: wrap(trunkRow.note, 25), y: y + 26 });
+                const top = y - 1.6 * f;
+                const placed = place(trunkRow, out.length, 0);
+                const h = rowHeight(placed);
+                placed.y = y + h / 2 - f * 0.1;
+                out.push(placed);
+                height = y + h + 4;
+                const w = Math.max(80, placed.textHalf + 8);
+                trunk = `M ${360 - w} ${top} L ${360 - w - 4} ${height - 2} L ${360 + w + 4} ${height - 2} L ${360 + w} ${top} Z`;
             }
-            return { rows: out, boughs, trunk, ornaments, height };
+            const star = `translate(360 ${apex}) scale(${Math.min(1.2, f / 16)})`;
+            return { rows: out, boughs, trunk, ornaments, height: Math.round(height), star, f };
         }
 
         function getCategories(txt) {

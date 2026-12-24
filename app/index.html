@@ -2955,7 +2955,7 @@
             </div>
 
             <div :style="{ fontSize: fontSize + 'px' }">
-                <div v-for="sec in parsed" :style="{ marginBottom: (fontSize * 1.5) + 'px' }">
+                <div v-for="sec in parsed" :style="{ marginBottom: (fontSize * 1.5) + 'px', breakInside: /\btree\b/i.test(sec.title) ? 'avoid' : 'auto' }">
                     <div class="block-title flex justify-between items-end" :style="{ fontSize: Math.max(12, fontSize * 0.7) + 'px', marginTop: '0', marginBottom: (fontSize * 0.25) + 'px', paddingBottom: '2px', borderBottomWidth: '2px', borderColor: teamColors.primary }">
                         <div>
                             <span>{{sec.title}}</span>
@@ -2970,19 +2970,19 @@
                     <!-- Tree layout: any section with the word "Tree" in its header.
                          A layered pine with a very pale fill to save ink. -->
                     <div v-if="/\btree\b/i.test(sec.title)" data-tree style="break-inside: avoid;">
-                        <template v-for="t in [treeLayout(sec)]" :key="'tree'">
-                        <svg v-bind="{ viewBox: '0 0 1000 ' + t.height }" :style="{ width: (workoutFontSize === 'auto' ? 100 : Math.min(100, fontSize / 22 * 100)) + '%', maxHeight: 5.6 * (workoutFontSize === 'auto' ? 1 : Math.min(1, fontSize / 22)) + 'in' }" style="display: block; margin: 4px auto 0; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
-                            <path v-if="t.trunk" :d="t.trunk" fill="#f6ede3" stroke="#7c4a21" stroke-width="3" stroke-linejoin="round" />
+                        <template v-for="t in [treeLayout(sec, Number(fontSize))]" :key="'tree'">
+                        <svg v-bind="{ viewBox: '0 0 720 ' + t.height }" style="display: block; margin: 4px auto 0; width: 100%; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+                            <path v-if="t.trunk" :d="t.trunk" fill="#f6ede3" stroke="#7c4a21" stroke-width="2" stroke-linejoin="round" />
                             <!-- bottom bough first so each upper one overlaps it -->
-                            <path v-for="(d, n) in t.boughs" :key="n" :d="d" fill="#eef7ee" stroke="#15803d" stroke-width="3" stroke-linejoin="round" />
-                            <path d="M 500 4 L 508 22 L 528 24 L 513 37 L 518 57 L 500 46 L 482 57 L 487 37 L 472 24 L 492 22 Z" fill="#facc15" stroke="#a16207" stroke-width="2" />
-                            <circle v-for="(o, n) in t.ornaments" :key="'o' + n" :cx="o[0]" :cy="o[1]" r="8" :fill="['#dc2626', '#eab308', '#2563eb'][n % 3]" />
+                            <path v-for="(d, n) in t.boughs" :key="n" :d="d" fill="#eef7ee" stroke="#15803d" stroke-width="2" stroke-linejoin="round" />
+                            <path :transform="t.star" d="M 0 -26 L 8 -8 L 28 -6 L 13 7 L 18 27 L 0 16 L -18 27 L -13 7 L -28 -6 L -8 -8 Z" fill="#facc15" stroke="#a16207" stroke-width="2" />
+                            <circle v-for="(o, n) in t.ornaments" :key="'o' + n" :cx="o[0]" :cy="o[1]" :r="t.f * 0.3" :fill="['#dc2626', '#eab308', '#2563eb'][n % 3]" />
                             <g v-for="(row, i) in t.rows" :key="'r' + i">
-                                <text x="500" :y="row.y" text-anchor="middle" font-size="26" font-weight="800" fill="#000">{{row.text}}</text>
+                                <text x="360" :y="row.y" text-anchor="middle" :font-size="t.f" font-weight="800" fill="#000">{{row.text}}</text>
                                 <template v-if="row.lines.length">
                                     <!-- note sits in the white space beside the tree, alternating sides -->
-                                    <line :x1="i % 2 ? 736 : 264" :y1="row.y - 8" :x2="i % 2 ? 592 : 408" :y2="row.y - 8" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 5" />
-                                    <text v-for="(line, n) in row.lines" :key="n" :x="i % 2 ? 744 : 256" :y="row.y - 2 + (n - (row.lines.length - 1) / 2) * 23" :text-anchor="i % 2 ? 'start' : 'end'" font-size="20" font-weight="500" fill="#000">{{line}}</text>
+                                    <line :x1="i % 2 ? row.noteX - 4 : row.noteX + 4" :y1="row.y - t.f * 0.35" :x2="i % 2 ? 360 + row.textHalf : 360 - row.textHalf" :y2="row.y - t.f * 0.35" stroke="#64748b" stroke-width="1" stroke-dasharray="2 4" />
+                                    <text v-for="(line, n) in row.lines" :key="n" :x="row.noteX" :y="row.y + (n - (row.lines.length - 1) / 2) * t.f * 1.1" :text-anchor="i % 2 ? 'start' : 'end'" :font-size="t.f" font-weight="500" fill="#000">{{line}}</text>
                                 </template>
                             </g>
                         </svg>
