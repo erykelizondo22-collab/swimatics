@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swimops-v142';
+const CACHE_NAME = 'swimops-v143';
 const urlsToCache = [
   './index.html',
   './manifest.json',
