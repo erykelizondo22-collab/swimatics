@@ -3267,23 +3267,24 @@
 
                     <!-- Tree layout: any section with the word "Tree" in its header.
                          A layered pine with a very pale fill to save ink. -->
-                    <div v-if="/\btree\b/i.test(sec.title)" style="break-inside: avoid;">
-                        <svg viewBox="0 0 720 696" style="display: block; margin: 4px auto 0; width: 100%; max-height: 5.6in; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
-                            <!-- trunk -->
-                            <path d="M 268 560 L 260 690 L 460 690 L 452 560 Z" fill="#f6ede3" stroke="#7c4a21" stroke-width="3" stroke-linejoin="round" />
-                            <path d="M 286 610 L 283 678 M 434 605 L 438 674" stroke="#7c4a21" stroke-width="1.5" fill="none" />
-                            <!-- boughs, bottom one first so each upper one overlaps it -->
-                            <path v-for="(d, n) in treeBoughs" :key="n" :d="d" fill="#eef7ee" stroke="#15803d" stroke-width="3" stroke-linejoin="round" />
-                            <path d="M 360 4 L 368 22 L 388 24 L 373 37 L 378 57 L 360 46 L 342 57 L 347 37 L 332 24 L 352 22 Z" fill="#facc15" stroke="#a16207" stroke-width="2" />
-                            <g v-for="(o, n) in treeOrnaments" :key="'o' + n">
-                                <rect :x="o[0] - 3" :y="o[1] - 12" width="6" height="5" fill="#64748b" />
-                                <circle :cx="o[0]" :cy="o[1]" r="8" :fill="['#dc2626', '#eab308', '#2563eb'][n % 3]" />
-                            </g>
-                            <g v-for="(row, i) in treeRows(sec)" :key="'r' + i" text-anchor="middle" fill="#000" stroke="#fff" stroke-width="4" style="paint-order: stroke;">
-                                <text x="360" :y="row.y" font-size="20" font-weight="700">{{row.text}}</text>
-                                <text v-for="(line, n) in row.lines" :key="n" x="360" :y="row.y + 17 + n * 15" font-size="13.5">{{line}}</text>
+                    <div v-if="/\btree\b/i.test(sec.title)" data-tree style="break-inside: avoid;">
+                        <template v-for="t in [treeLayout(sec)]" :key="'tree'">
+                        <svg v-bind="{ viewBox: '0 0 1000 ' + t.height }" style="display: block; margin: 4px auto 0; width: 100%; max-height: 5.6in; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+                            <path v-if="t.trunk" :d="t.trunk" fill="#f6ede3" stroke="#7c4a21" stroke-width="3" stroke-linejoin="round" />
+                            <!-- bottom bough first so each upper one overlaps it -->
+                            <path v-for="(d, n) in t.boughs" :key="n" :d="d" fill="#eef7ee" stroke="#15803d" stroke-width="3" stroke-linejoin="round" />
+                            <path d="M 500 4 L 508 22 L 528 24 L 513 37 L 518 57 L 500 46 L 482 57 L 487 37 L 472 24 L 492 22 Z" fill="#facc15" stroke="#a16207" stroke-width="2" />
+                            <circle v-for="(o, n) in t.ornaments" :key="'o' + n" :cx="o[0]" :cy="o[1]" r="8" :fill="['#dc2626', '#eab308', '#2563eb'][n % 3]" />
+                            <g v-for="(row, i) in t.rows" :key="'r' + i">
+                                <text x="500" :y="row.y" text-anchor="middle" font-size="26" font-weight="800" fill="#000">{{row.text}}</text>
+                                <template v-if="row.lines.length">
+                                    <!-- note sits in the white space beside the tree, alternating sides -->
+                                    <line :x1="i % 2 ? 736 : 264" :y1="row.y - 8" :x2="i % 2 ? 592 : 408" :y2="row.y - 8" stroke="#64748b" stroke-width="1.5" stroke-dasharray="3 5" />
+                                    <text v-for="(line, n) in row.lines" :key="n" :x="i % 2 ? 744 : 256" :y="row.y - 2 + (n - (row.lines.length - 1) / 2) * 23" :text-anchor="i % 2 ? 'start' : 'end'" font-size="20" font-weight="500" fill="#000">{{line}}</text>
+                                </template>
                             </g>
                         </svg>
+                        </template>
                     </div>
 
                     <div v-else v-for="b in sec.blocks" :style="{ marginTop: (fontSize * 0.4) + 'px' }">
@@ -3293,7 +3294,7 @@
                                 <span v-if="!s.rest">{{s.q}}x{{s.d}}</span> 
                                 <span class="ml-4 text-slate-600" v-if="!s.rest">@ {{s.p}}</span>
                                 <span class="font-black text-slate-500 uppercase" v-if="s.rest">REST {{s.label}}</span>
-                                <span v-if="s.label && !s.rest" class="ml-4 font-normal opacity-40 italic">— {{s.label}}</span>
+                                <span v-if="s.label && !s.rest" class="ml-4 font-normal opacity-70 italic">— {{s.label}}</span>
                             </div>
                             <div class="mono text-right opacity-40 ml-4" :style="{ fontSize: Math.max(10, fontSize * 0.6) + 'px' }">{{formatTime(s.start)}}</div>
                         </div>
@@ -3405,7 +3406,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 141;
+        const SW_VERSION = 142;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -4708,6 +4709,25 @@ createApp({
                 await nextTick();
             }
 
+            // One-page guarantee: text scaling stops at a floor and graphics
+            // (the tree) don't scale with fonts, so shrink the whole sheet
+            // if it is still taller than one printable page.
+            if (sheet && (workoutFontSize.value === 'auto' || sheet.querySelector('[data-tree]'))) {
+                const pageHeightPx = 10 * 96;
+                const before = sheet.style.cssText;
+                Object.assign(sheet.style, { minHeight: '0', padding: '0', width: '7.5in', display: 'block', position: 'fixed', top: '-99999px', left: '-99999px' });
+                const height = sheet.scrollHeight;
+                sheet.style.cssText = before;
+                if (height > pageHeightPx * 0.96) {
+                    const zoom = (pageHeightPx * 0.96) / height;
+                    sheet.style.zoom = zoom;
+                    if (printWatermarkPositions.value.length) {
+                        printWatermarkPositions.value = [pageHeightPx / 2 / zoom];
+                        await nextTick();
+                    }
+                }
+            }
+
             // Browsers use document.title as the suggested filename/title
             // when saving a print job as PDF -- without this, every single
             // workout saved as PDF was titled "Swimatics - Coach Access
@@ -4720,6 +4740,7 @@ createApp({
             if (title.value) document.title = title.value;
 
             window.print();
+            if (sheet) sheet.style.zoom = '';
             document.title = originalDocTitle;
             document.documentElement.style.fontSize = '';
             fontSize.value = baseContentFontSize;
@@ -8559,42 +8580,56 @@ createApp({
             return { rest:false, q, d, dur, label, p:secToTime(dur) };
         }
 
-        // Rows widen from top to bottom like branches; the last row is the trunk.
-        function treeRows(sec) {
+        // Lays out a tree section: two sets per bough, the last set on the trunk.
+        // Bough edges are placed in the gaps between sets so lines never cross text.
+        function treeLayout(sec) {
             const rows = sec.blocks.flatMap(b => b.sets.map(s => ({
                 text: s.rest ? `REST ${s.label}` : `${b.rep > 1 ? b.rep + ' rounds: ' : ''}${s.q}x${s.d} @ ${s.p}`,
                 note: s.rest ? '' : s.label
             })));
-            // The last set sits on the trunk; the rest are spread down the boughs.
-            const hasTrunk = rows.length > 2;
-            const branches = hasTrunk ? rows.length - 1 : rows.length;
-            const gap = Math.min(70, 420 / Math.max(1, branches - 1));
-            return rows.map((row, i) => {
-                const y = hasTrunk && i === branches ? 636 : 108 + i * gap;
-                const maxChars = i === 0 ? 22 : Math.min(62, 24 + i * 11);
-                const lines = [];
-                (row.note || '').split(' ').filter(Boolean).forEach(word => {
-                    const last = lines.length - 1;
-                    if (last >= 0 && (lines[last] + ' ' + word).length <= maxChars) lines[last] += ' ' + word;
-                    else lines.push(word);
+            const wrap = (note, max) => (note || '').split(' ').filter(Boolean).reduce((lines, word) => {
+                const last = lines.length - 1;
+                if (last >= 0 && (lines[last] + ' ' + word).length <= max) lines[last] += ' ' + word;
+                else lines.push(word);
+                return lines;
+            }, []);
+            const trunkRow = rows.length > 2 ? rows.pop() : null;
+            const boughCount = Math.max(1, Math.ceil(rows.length / 2));
+            const out = [], edges = [], ornaments = [];
+            let y = 108, k = 0;
+            for (let i = 0; i < rows.length; i += 2, k++) {
+                const half = boughCount === 1 ? 230 : Math.round(180 + 60 * k / (boughCount - 1));
+                const top = k === 0 ? 45 : y - 45;
+                if (k === 0) y += 80;
+                rows.slice(i, i + 2).forEach(row => {
+                    out.push({ ...row, lines: wrap(row.note, 25), y: y + 24 });
+                    y += 64;
                 });
-                return { ...row, y, lines };
-            });
-        }
-
-        // One bough: a peak, two sweeping sides and a jagged needle edge along the bottom.
-        function treeBough(top, bottom, half) {
-            const cx = 360, teeth = Math.round(half / 28) * 2;
-            let d = `M ${cx} ${top} Q ${cx + half * 0.3} ${top + (bottom - top) * 0.7} ${cx + half} ${bottom}`;
-            for (let k = 1; k <= teeth; k++) {
-                const x = cx + half - (2 * half * k) / teeth;
-                const tip = k % 2 === 0;
-                d += ` L ${x} ${tip ? bottom + (k === teeth ? 0 : 6) : bottom - 16}`;
+                const topHalf = k === 0 ? 0 : Math.round(edges[k - 1].half * 0.66);
+                edges.push({ top, bottom: y + 4, half, topHalf });
+                ornaments.push([500 - half + 48, y - 18], [500 + half - 48, y - 18]);
+                y += 30;
             }
-            return d + ` Q ${cx - half * 0.3} ${top + (bottom - top) * 0.7} ${cx} ${top} Z`;
+            const bough = ({ top, bottom, half, topHalf }) => {
+                const teeth = Math.round(half / 24) * 2;
+                const side = d => `${500 + d * (topHalf + (half - topHalf) * 0.66)} ${top + (bottom - top) * 0.66}`;
+                let d = `M ${500 + topHalf} ${top} Q ${side(1)} ${500 + half} ${bottom}`;
+                for (let t = 1; t <= teeth; t++) {
+                    const x = 500 + half - (2 * half * t) / teeth;
+                    d += ` L ${x} ${t % 2 ? bottom - 15 : bottom + (t === teeth ? 0 : 5)}`;
+                }
+                return d + ` Q ${side(-1)} ${500 - topHalf} ${top} Z`;
+            };
+            const boughs = edges.map(bough).reverse();
+            let trunk = null, height = y;
+            if (trunkRow) {
+                const top = y - 45;
+                height = y + 66;
+                trunk = `M 398 ${top} L 392 ${height - 3} L 608 ${height - 3} L 602 ${top} Z`;
+                out.push({ ...trunkRow, lines: wrap(trunkRow.note, 25), y: y + 26 });
+            }
+            return { rows: out, boughs, trunk, ornaments, height };
         }
-        const treeBoughs = [treeBough(385, 590, 355), treeBough(265, 498, 300), treeBough(140, 358, 245), treeBough(45, 220, 180)];
-        const treeOrnaments = [[258, 190], [462, 190], [190, 330], [530, 330], [125, 472], [595, 472], [62, 570], [658, 570]];
 
         function getCategories(txt) {
             if(!txt) return { type: null, stroke: null };
@@ -9019,7 +9054,7 @@ createApp({
             athleteShareMenuFor, copyAthleteLink, textAthleteLink, emailAthleteLink, joinAsAthleteViaLink,
             coachRequestPending, coachRequestBlockedMessage, pendingCoachRequests, requestCoachAccessViaLink, decideCoachRequest,
             vaultSetupName, vaultSetupLocation, vaultSetupColors, vaultSetupPlan, vaultSetupAnnual,
-            treeRows, treeBoughs, treeOrnaments, title, group, poolType, defaultStroke, workoutVisibility, workoutFontSize, printWorkoutSheet, printCalendarSheet, printWatermarkPositions, calendarWatermarkPositions, publicWorkouts, unit, start, base, input, parsed, totalYards, duration, cloudWorkouts, coachName, practiceDate,
+            treeLayout, title, group, poolType, defaultStroke, workoutVisibility, workoutFontSize, printWorkoutSheet, printCalendarSheet, printWatermarkPositions, calendarWatermarkPositions, publicWorkouts, unit, start, base, input, parsed, totalYards, duration, cloudWorkouts, coachName, practiceDate,
             seasonPlans, activePlanContext, teamGroupsList, staffList, planForm, newGroupName, myRole, myTeam,
             filterGroup, workoutsTab, pastRangeStart, pastRangeEnd, filteredWorkouts, todaysWorkouts, upcomingWorkouts, pastWorkouts, getWeekDateRange,
             formatTime, formattedStartTime, save, isSaving, loadWorkout, startNewWorkout, formatPracticeDate, startNewPlan, editPlan, addWeek, savePlan, deletePlan, deleteWorkout,
