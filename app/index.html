@@ -3267,11 +3267,19 @@
 
                     <!-- Tree layout: any section with the word "Tree" in its header -->
                     <div v-if="/\btree\b/i.test(sec.title)" style="text-align: center; line-height: 1.2;">
-                        <div style="color: #eab308; line-height: 1;" :style="{ fontSize: (fontSize * 1.8) + 'px' }">★</div>
-                        <div v-for="(row, i) in treeRows(sec)" :key="i" style="margin: 0 auto 2px; padding: 3px 4px; border-radius: 6px;"
-                             :style="{ width: row.width + '%', background: row.trunk ? '#e7d3b8' : '#d7f0dc' }">
-                            <div class="font-bold">{{row.text}}</div>
-                            <div v-if="row.note" style="opacity: 0.7;" :style="{ fontSize: (fontSize * 0.65) + 'px' }">{{row.note}}</div>
+                        <div style="color: #eab308; line-height: 1; margin-bottom: -4px; position: relative; z-index: 1;" :style="{ fontSize: (fontSize * 2.4) + 'px' }">★</div>
+                        <div v-for="(row, i) in treeRows(sec)" :key="i" style="position: relative; margin: 0 auto; break-inside: avoid;" :style="{ width: row.width + '%' }">
+                            <!-- background shape: flared pine branch, or the trunk -->
+                            <div style="position: absolute; top: 0; right: 0; bottom: 0; left: 0;"
+                                 :style="row.trunk ? { background: '#7c4a21' } : { background: i % 2 ? '#166534' : '#15803d', clipPath: 'polygon(' + row.inset + '% 0, ' + (100 - row.inset) + '% 0, 100% 100%, 96% 86%, 92% 100%, 8% 100%, 4% 86%, 0 100%)' }"></div>
+                            <div style="position: relative; color: #fff; padding: 6px 10px 8px;">
+                                <div class="font-bold">{{row.text}}</div>
+                                <div v-if="row.note" :style="{ fontSize: (fontSize * 0.65) + 'px' }">{{row.note}}</div>
+                            </div>
+                            <template v-if="!row.trunk">
+                                <span style="position: absolute; left: -5px; bottom: -5px; width: 11px; height: 11px; border-radius: 50%; z-index: 2;" :style="{ background: i % 2 ? '#eab308' : '#dc2626' }"></span>
+                                <span style="position: absolute; right: -5px; bottom: -5px; width: 11px; height: 11px; border-radius: 50%; z-index: 2;" :style="{ background: i % 2 ? '#dc2626' : '#eab308' }"></span>
+                            </template>
                         </div>
                     </div>
 
@@ -3394,7 +3402,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 139;
+        const SW_VERSION = 140;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -8554,11 +8562,14 @@ createApp({
                 text: s.rest ? `REST ${s.label}` : `${b.rep > 1 ? b.rep + ' rounds: ' : ''}${s.q}x${s.d} @ ${s.p}`,
                 note: s.rest ? '' : s.label
             })));
-            const branches = rows.length - 1;
+            const hasTrunk = rows.length > 2;
+            const last = Math.max(1, rows.length - (hasTrunk ? 2 : 1));
             return rows.map((row, i) => {
-                const trunk = rows.length > 2 && i === branches;
-                const width = trunk ? 28 : 30 + Math.round(70 * i / Math.max(1, rows.length > 2 ? branches - 1 : branches));
-                return { ...row, trunk, width };
+                const trunk = hasTrunk && i === rows.length - 1;
+                const width = trunk ? 28 : 38 + Math.round(60 * i / last);
+                // Each branch starts narrower than the one above ends, so the edges step out like a pine.
+                const inset = Math.round(Math.min(14, 900 / width));
+                return { ...row, trunk, width, inset };
             });
         }
 
