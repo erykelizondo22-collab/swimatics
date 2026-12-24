@@ -1,6 +1,8 @@
-const CACHE_NAME = 'swimops-v144';
+const CACHE_NAME = 'swimops-v145';
 const urlsToCache = [
   './index.html',
+  './app.js',
+  './styles.css',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -33,7 +35,7 @@ self.addEventListener('activate', event => {
   self.clients.claim();
 });
 
-// The main app document (navigations, and index.html directly) uses
+// The app itself (navigations, index.html, app.js, styles.css) uses
 // network-first: always fetch the latest version when online, and
 // only fall back to whatever's cached if the network request fails
 // (offline). This is what actually lets a new deploy reach users
@@ -41,7 +43,7 @@ self.addEventListener('activate', event => {
 // approach below is why every previous update needed a version bump
 // just to get the new HTML past this service worker.
 const isAppDocument = (request) =>
-  request.mode === 'navigate' || request.url.endsWith('/index.html') || request.url.endsWith('/');
+  request.mode === 'navigate' || /\/(index\.html|app\.js|styles\.css)?(\?.*)?$/.test(request.url);
 
 self.addEventListener('fetch', event => {
   // Only GET requests are safe to intercept/cache -- a POST (like the
@@ -70,7 +72,7 @@ self.addEventListener('fetch', event => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request, { ignoreSearch: true }))
+        .catch(() => caches.match(event.request, { ignoreSearch: true }).then(hit => hit || (event.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
     );
     return;
   }
