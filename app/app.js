@@ -63,7 +63,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 145;
+        const SW_VERSION = 146;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -5359,6 +5359,7 @@ createApp({
                         if(s) block.sets.push(s);
                         i++;
                     } i--;
+                    block.y = block.sets.reduce((sum, s) => sum + (s.rest ? 0 : s.q * s.d), 0); // one round
                     // Swimmers go through every line, then repeat -- run the clock in that order.
                     // Each line keeps the time it starts first and the time its last round finishes.
                     for(let r=0; r<rep; r++){

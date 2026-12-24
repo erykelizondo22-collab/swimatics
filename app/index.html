@@ -2963,7 +2963,8 @@
                                 STARTS @ {{formatTime(sec.blocks[0].sets[0].start)}}
                             </span>
                         </div>
-                        <span class="font-normal opacity-50">{{sec.y}}{{unit}}</span>
+                        <!-- a section that is one round block shows "one round / all rounds" -->
+                        <span class="font-normal opacity-50">{{ sec.blocks.length === 1 && sec.blocks[0].rep > 1 ? sec.blocks[0].y + '/' + sec.y : sec.y }}{{unit}}</span>
                     </div>
 
                     <!-- Tree layout: any section with the word "Tree" in its header.
@@ -2989,7 +2990,7 @@
                     </div>
 
                     <div v-else v-for="b in sec.blocks" :style="{ marginTop: (fontSize * 0.4) + 'px' }">
-                        <div v-if="b.rep > 1" class="font-black uppercase text-slate-500" :style="{ fontSize: Math.max(10, fontSize * 0.5) + 'px', marginBottom: (fontSize * 0.1) + 'px' }">● {{b.rep}}x (ROUND)</div>
+                        <div v-if="b.rep > 1" class="font-black uppercase text-slate-500" :class="{ 'flex justify-between': sec.blocks.length > 1 }" :style="{ fontSize: Math.max(10, fontSize * 0.5) + 'px', marginBottom: (fontSize * 0.1) + 'px' }"><span>● {{b.rep}}x (ROUND)</span><span v-if="sec.blocks.length > 1">{{b.y}}/{{b.y * b.rep}}{{unit}}</span></div>
                         <div v-for="s in b.sets" class="row items-center border-slate-200" :style="{ padding: (fontSize * 0.15) + 'px 0', borderLeftColor: b.rep > 1 ? teamColors.secondary : 'transparent' }" :class="{'border-l-4 pl-4 ml-2': b.rep > 1}">
                             <div class="font-bold flex-1">
                                 <span v-if="!s.rest">{{s.q}}x{{s.d}}</span> 
