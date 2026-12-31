@@ -63,7 +63,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 154;
+        const SW_VERSION = 155;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -1376,13 +1376,14 @@ createApp({
             // (the tree) don't scale with fonts, so shrink the whole sheet
             // if it is still taller than one printable page.
             if (sheet && ((workoutFontSize.value === 'auto' && sheet.querySelector('[data-tree]')) || sheet.querySelector('[data-newyear]'))) {
-                const pageHeightPx = 10 * 96;
+                const isNewYear = !!sheet.querySelector('[data-newyear]');
+                const pageHeightPx = (isNewYear ? 10.5 : 10) * 96;
                 const before = sheet.style.cssText;
-                Object.assign(sheet.style, { minHeight: '0', padding: '0', width: '7.5in', display: 'block', position: 'fixed', top: '-99999px', left: '-99999px' });
+                Object.assign(sheet.style, { minHeight: '0', padding: '0', width: isNewYear ? '8in' : '7.5in', display: 'block', position: 'fixed', top: '-99999px', left: '-99999px' });
                 const height = sheet.scrollHeight;
                 sheet.style.cssText = before;
                 // The New Year sheet is meant to fill the page, so it gets less slack.
-                const fit = sheet.querySelector('[data-newyear]') ? 0.99 : 0.96;
+                const fit = isNewYear ? 0.99 : 0.96;
                 if (height > pageHeightPx * fit) {
                     const zoom = (pageHeightPx * fit) / height;
                     sheet.style.zoom = zoom;

@@ -32,6 +32,9 @@
 
         @media print {
             @page { margin: 0.5in; } 
+            /* The New Year sheet uses more of the 8.5x11 page. */
+            @page newyear { size: letter; margin: 0.25in; }
+            #sheet.print-active:has([data-newyear]) { page: newyear; }
             .no-print { display: none !important; }
             body { background: white !important; }
             .print-page { display: none !important; }
