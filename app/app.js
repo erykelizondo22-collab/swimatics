@@ -63,7 +63,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 149;
+        const SW_VERSION = 150;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -1375,7 +1375,7 @@ createApp({
             // One-page guarantee: text scaling stops at a floor and graphics
             // (the tree) don't scale with fonts, so shrink the whole sheet
             // if it is still taller than one printable page.
-            if (sheet && workoutFontSize.value === 'auto' && sheet.querySelector('[data-tree]')) {
+            if (sheet && ((workoutFontSize.value === 'auto' && sheet.querySelector('[data-tree]')) || sheet.querySelector('[data-newyear]'))) {
                 const pageHeightPx = 10 * 96;
                 const before = sheet.style.cssText;
                 Object.assign(sheet.style, { minHeight: '0', padding: '0', width: '7.5in', display: 'block', position: 'fixed', top: '-99999px', left: '-99999px' });
