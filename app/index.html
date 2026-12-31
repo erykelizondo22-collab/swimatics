@@ -2950,10 +2950,10 @@
                 <div v-for="sec in parsed" style="break-inside: avoid; margin-bottom: 8px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #0b1440; color: #ffd975; padding: 5px 8px; border-radius: 6px; margin-bottom: 3px;">
                         <span style="font-size: 14px; font-weight: 800; line-height: 1.25;">{{sec.title}}</span>
-                        <span style="font-size: 13.5px; color: #ffffff; white-space: nowrap;">{{sec.y}}{{unit}}</span>
+                        <span style="font-size: 13.5px; color: #ffffff; white-space: nowrap;">{{ sec.blocks.length === 1 && sec.blocks[0].rep > 1 ? sec.blocks[0].y + '/' + sec.y : sec.y }}{{unit}}</span>
                     </div>
                     <div v-for="blk in sec.blocks">
-                        <div v-if="blk.rep > 1" style="font-size: 14px; font-weight: 800; color: #8a6100; padding: 1px 4px;">{{blk.rep}}x</div>
+                        <div v-if="blk.rep > 1" style="font-size: 14px; font-weight: 800; color: #8a6100; padding: 1px 4px; display: flex; justify-content: space-between;"><span>{{blk.rep}}x (ROUND)</span><span>{{blk.y}}{{unit}} per round &middot; {{blk.y * blk.rep}}{{unit}} total</span></div>
                         <div v-for="st in blk.sets" style="padding: 2px 4px; border-bottom: 1px solid #e8dcb8;">
                             <b v-if="!st.rest" style="font-size: 16px;">{{st.q}}x{{st.d}} @ {{st.p}}</b>
                             <b v-else style="font-size: 16px;">{{st.label}} rest</b>
