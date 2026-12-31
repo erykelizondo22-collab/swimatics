@@ -63,7 +63,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 153;
+        const SW_VERSION = 154;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -1381,8 +1381,10 @@ createApp({
                 Object.assign(sheet.style, { minHeight: '0', padding: '0', width: '7.5in', display: 'block', position: 'fixed', top: '-99999px', left: '-99999px' });
                 const height = sheet.scrollHeight;
                 sheet.style.cssText = before;
-                if (height > pageHeightPx * 0.96) {
-                    const zoom = (pageHeightPx * 0.96) / height;
+                // The New Year sheet is meant to fill the page, so it gets less slack.
+                const fit = sheet.querySelector('[data-newyear]') ? 0.99 : 0.96;
+                if (height > pageHeightPx * fit) {
+                    const zoom = (pageHeightPx * fit) / height;
                     sheet.style.zoom = zoom;
                     if (printWatermarkPositions.value.length) {
                         printWatermarkPositions.value = [pageHeightPx / 2 / zoom];
