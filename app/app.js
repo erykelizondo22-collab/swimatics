@@ -63,7 +63,7 @@ createApp({
         // registration below, so a browser is forced to treat the SW
         // file as genuinely new and check for an update, independent of
         // any HTTP cache-control configuration on the hosting platform.
-        const SW_VERSION = 152;
+        const SW_VERSION = 153;
         const pushSupported = ref(typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window);
         const pushSubscribed = ref(false);
         // Controls the gentle in-app "turn on notifications" banner. Shown
@@ -5259,9 +5259,12 @@ createApp({
             // matched a single stray '@' | '|' | 'o' | 'n' character rather than the
             // intended literal words "@" or "on". Use a proper alternation instead.
             // "@ :40" (no minutes) is valid after "@"; "on" still needs minutes so notes like "kick on :25" stay notes.
-            let paceMatch = str.match(/(?:@\s*(\d*)|on\s*(\d+)):(\d+)/i);
-            let dur = paceMatch ? (parseInt(paceMatch[1] || paceMatch[2] || 0)*60 + parseInt(paceMatch[3])) : Math.round((d/100)*baseSec);
-            let label = (lead ? str.slice(lead[0].length) : str.replace(m[0],"")).replace(/(@\s*\d*:\d+|on\s*\d+:\d+)/gi,"").trim();
+            // "@" wins; "on 1:30" is the interval only when there is no "@". Only that one
+            // is removed from the note, so "(IM on 3:00)" keeps its wording.
+            let paceMatch = str.match(/@\s*(\d*):(\d+)/) || str.match(/on\s*(\d+):(\d+)/i);
+            let dur = paceMatch ? (parseInt(paceMatch[1] || 0)*60 + parseInt(paceMatch[2])) : Math.round((d/100)*baseSec);
+            let rest = lead ? str.slice(lead[0].length) : str.replace(m[0],"");
+            let label = (paceMatch ? rest.replace(paceMatch[0],"") : rest).trim();
             return { rest:false, q, d, dur, label, p:secToTime(dur) };
         }
 
